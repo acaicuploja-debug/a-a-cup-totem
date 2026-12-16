@@ -11,8 +11,7 @@ export default function TotemHeader({
   onCartClick,
   logoUrl,
   primaryColor,
-  wide = false,
-  notice
+  wide = false
 }) {
   const { itemCount } = useCart();
   const accent = primaryColor || '#6B21A8';
@@ -65,12 +64,6 @@ export default function TotemHeader({
           </button>
         )}
       </div>
-
-      {notice && (
-        <div className={`mt-2 ${wide ? 'w-full' : 'max-w-xl mx-auto'}`}>
-          {notice}
-        </div>
-      )}
     </motion.header>
   );
 }

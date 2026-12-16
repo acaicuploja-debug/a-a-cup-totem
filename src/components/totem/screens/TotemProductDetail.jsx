@@ -151,24 +151,9 @@ export default function TotemProductDetail({
         showBack
         onBack={onBack}
         primaryColor={primaryColor}
-        notice={!canAddToCart && pendingRequiredGroups.length > 0 ? (
-          <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-300">
-            <AlertCircle className="w-5 h-5 shrink-0 text-amber-600" />
-            <p className="text-sm md:text-base font-semibold text-amber-900 leading-snug">
-              {pendingRequiredGroups.length === 1 ? (
-                <>
-                  Faltam <span className="font-extrabold">{pendingRequiredGroups[0].remaining}</span>{' '}
-                  {pendingRequiredGroups[0].remaining === 1 ? 'opção' : 'opções'} em "{pendingRequiredGroups[0].name}" para continuar
-                </>
-              ) : (
-                <>Faltam seleções: {pendingRequiredGroups.map(g => `${g.name} (${g.remaining})`).join(' · ')}</>
-              )}
-            </p>
-          </div>
-        ) : null}
       />
       
-      <div className="flex-1 overflow-auto pb-32">
+      <div className="flex-1 pb-32">
         <div className="relative aspect-[4/3] bg-gray-200">
           {product.image_url ? (
             <img 
@@ -227,6 +212,27 @@ export default function TotemProductDetail({
           
           {product.complements && product.complements.length > 0 && (
             <div className="border-t border-gray-200 pt-6">
+              {!canAddToCart && pendingRequiredGroups.length > 0 && (
+                <div className="sticky top-[68px] z-30 bg-gray-50 pb-3">
+                  <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300 shadow-sm">
+                    <AlertCircle className="w-6 h-6 shrink-0 text-amber-600" />
+                    <div className="min-w-0">
+                      <p className="text-base md:text-lg font-semibold text-amber-900 leading-snug">
+                        Faltam{' '}
+                        <span className="font-extrabold text-xl md:text-2xl">
+                          {pendingRequiredGroups.reduce((s, g) => s + g.remaining, 0)}
+                        </span>{' '}
+                        {pendingRequiredGroups.reduce((s, g) => s + g.remaining, 0) === 1 ? 'opção' : 'opções'} para continuar
+                      </p>
+                      {pendingRequiredGroups.length > 1 && (
+                        <p className="text-xs md:text-sm font-medium text-amber-800 truncate">
+                          {pendingRequiredGroups.map(g => `${g.name} (${g.remaining})`).join(' · ')}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
               {product.complements.map((group, index) => (
                 <div key={index} id={`complement-group-${index}`}>
                   <ComplementSelector
