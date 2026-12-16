@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import TotemHeader from '../TotemHeader';
 import ProductBadge from '../ProductBadge';
 import ComplementSelector from '../ComplementSelector';
+import ComplementWizard from '../ComplementWizard';
 import { useCart } from '../CartContext';
 import { toast } from 'sonner';
 
@@ -18,6 +19,7 @@ export default function TotemProductDetail({
   const { addItem } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [selectedComplements, setSelectedComplements] = useState({});
+  const [stepIndex, setStepIndex] = useState(null);
   
   const handleToggleComplement = (groupIndex, item) => {
     setSelectedComplements(prev => {
@@ -95,6 +97,17 @@ export default function TotemProductDetail({
       })
       .filter(Boolean);
   }, [product?.complements, selectedComplements]);
+
+  // Etapas obrigatórias exibidas em sequência no popup
+  const requiredSteps = useMemo(() => {
+    return (product?.complements || [])
+      .map((group, index) => ({ group, index }))
+      .filter(({ group }) => group.required && group.min > 0);
+  }, [product?.complements]);
+
+  useEffect(() => {
+    setStepIndex(requiredSteps.length > 0 ? 0 : null);
+  }, [product]);
 
   // Auto-scroll to first required complement group on product open
   useEffect(() => {
@@ -295,6 +308,20 @@ export default function TotemProductDetail({
           </Button>
         </div>
       </div>
+
+      {stepIndex !== null && requiredSteps[stepIndex] && (
+        <ComplementWizard
+          steps={requiredSteps}
+          stepIndex={stepIndex}
+          setStepIndex={setStepIndex}
+          selectedComplements={selectedComplements}
+          onToggle={handleToggleComplement}
+          onIncrement={handleIncrementComplement}
+          onDecrement={handleDecrementComplement}
+          primaryColor={primaryColor}
+          onClose={() => setStepIndex(null)}
+        />
+      )}
     </div>
   );
 }
