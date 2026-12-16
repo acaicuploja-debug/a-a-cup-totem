@@ -36,10 +36,31 @@ export default function TotemCatalog({
     staleTime: 0
   });
 
+  const { data: ranking } = useQuery({
+    queryKey: ['product-popularity'],
+    queryFn: async () => {
+      const res = await base44.functions.invoke('getProductPopularity');
+      return res.data?.ranking || [];
+    },
+    enabled: !selectedCategory,
+    staleTime: 60 * 1000
+  });
+
+  const popularity = useMemo(() => {
+    const map = {};
+    (ranking || []).forEach((entry, index) => {
+      map[entry.product_id] = { count: entry.count, rank: index + 1 };
+    });
+    return map;
+  }, [ranking]);
+
   const products = useMemo(() => {
     if (!rawProducts) return [];
-    return [...rawProducts].sort((a, b) => (a.order || 0) - (b.order || 0));
-  }, [rawProducts]);
+    const byOrder = [...rawProducts].sort((a, b) => (a.order || 0) - (b.order || 0));
+    // Categoria selecionada: mantém a ordem cadastrada. Em "Todos": mais pedidos primeiro.
+    if (selectedCategory?.id) return byOrder;
+    return byOrder.sort((a, b) => (popularity[b.id]?.count || 0) - (popularity[a.id]?.count || 0));
+  }, [rawProducts, selectedCategory, popularity]);
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col pb-32">
@@ -130,20 +151,26 @@ export default function TotemCatalog({
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-5">
-              {products.map((product, index) => (
-                <motion.div
-                  key={product.id}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.04 }}
-                >
-                  <ProductCard
-                    product={product}
-                    onClick={() => onSelectProduct(product)}
-                    primaryColor={primaryColor}
-                  />
-                </motion.div>
-              ))}
+              {products.map((product, index) => {
+                const popularityRank = popularity[product.id]?.rank;
+                const topRank =
+                  !selectedCategory && popularityRank && popularityRank <= 3 ? popularityRank : null;
+                return (
+                  <motion.div
+                    key={product.id}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.04 }}
+                  >
+                    <ProductCard
+                      product={product}
+                      rank={topRank}
+                      onClick={() => onSelectProduct(product)}
+                      primaryColor={primaryColor}
+                    />
+                  </motion.div>
+                );
+              })}
             </div>
           )}
         </main>

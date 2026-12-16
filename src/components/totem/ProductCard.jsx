@@ -1,8 +1,9 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import ProductBadge from './ProductBadge';
+import PopularityBadge from './PopularityBadge';
 
-export default function ProductCard({ product, onClick, primaryColor }) {
+export default function ProductCard({ product, onClick, primaryColor, rank }) {
   const accent = primaryColor || '#6B21A8';
   const hasPromo = product.promo_price && product.promo_price < product.price;
 
@@ -41,6 +42,12 @@ export default function ProductCard({ product, onClick, primaryColor }) {
             ))}
           </div>
         )}
+
+        {rank ? (
+          <div className="absolute right-2.5 top-2.5">
+            <PopularityBadge rank={rank} primaryColor={primaryColor} />
+          </div>
+        ) : null}
       </div>
 
       {/* Conteúdo */}
