@@ -11,14 +11,15 @@ export default function TotemHeader({
   onCartClick,
   logoUrl,
   primaryColor,
-  wide = false
+  wide = false,
+  compact = false
 }) {
   const { itemCount } = useCart();
   const accent = primaryColor || '#6B21A8';
 
   return (
     <motion.header
-      className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-gray-100 px-4 md:px-6 py-3.5"
+      className={`sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-gray-100 px-4 md:px-6 ${compact ? 'py-2' : 'py-3.5'}`}
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
     >
@@ -28,16 +29,16 @@ export default function TotemHeader({
             <button
               onClick={onBack}
               aria-label="Voltar"
-              className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 active:scale-95 transition"
+              className={`${compact ? 'w-9 h-9' : 'w-10 h-10'} rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 active:scale-95 transition`}
             >
-              <ChevronLeft className="w-6 h-6 text-gray-600" />
+              <ChevronLeft className={`${compact ? 'w-5 h-5' : 'w-6 h-6'} text-gray-600`} />
             </button>
           )}
 
           {logoUrl && !showBack ? (
             <img src={logoUrl} alt="Logo" className="h-11 max-w-[220px] object-contain" />
           ) : (
-            <h1 className="text-xl font-bold truncate" style={{ color: accent }}>
+            <h1 className={`${compact ? 'text-lg' : 'text-xl'} font-bold truncate`} style={{ color: accent }}>
               {title}
             </h1>
           )}
