@@ -151,9 +151,24 @@ export default function TotemProductDetail({
         showBack
         onBack={onBack}
         primaryColor={primaryColor}
+        notice={!canAddToCart && pendingRequiredGroups.length > 0 ? (
+          <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-300">
+            <AlertCircle className="w-5 h-5 shrink-0 text-amber-600" />
+            <p className="text-sm md:text-base font-semibold text-amber-900 leading-snug">
+              {pendingRequiredGroups.length === 1 ? (
+                <>
+                  Faltam <span className="font-extrabold">{pendingRequiredGroups[0].remaining}</span>{' '}
+                  {pendingRequiredGroups[0].remaining === 1 ? 'opção' : 'opções'} em "{pendingRequiredGroups[0].name}" para continuar
+                </>
+              ) : (
+                <>Faltam seleções: {pendingRequiredGroups.map(g => `${g.name} (${g.remaining})`).join(' · ')}</>
+              )}
+            </p>
+          </div>
+        ) : null}
       />
       
-      <div className="flex-1 overflow-auto pb-56">
+      <div className="flex-1 overflow-auto pb-32">
         <div className="relative aspect-[4/3] bg-gray-200">
           {product.image_url ? (
             <img 
@@ -263,17 +278,6 @@ export default function TotemProductDetail({
             </div>
           </div>
           
-          {!canAddToCart && pendingRequiredGroups.length > 0 && (
-            <div className="mb-3 flex items-start gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800">
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-              <p className="text-sm font-semibold leading-snug">
-                {pendingRequiredGroups.length === 1
-                  ? `Falta selecionar ${pendingRequiredGroups[0].remaining} ${pendingRequiredGroups[0].remaining === 1 ? 'opção' : 'opções'} em "${pendingRequiredGroups[0].name}".`
-                  : `Complete os grupos obrigatórios: ${pendingRequiredGroups.map(g => `${g.name} (faltam ${g.remaining})`).join(' · ')}.`}
-              </p>
-            </div>
-          )}
-
           <Button
             onClick={handleAddToCart}
             disabled={!canAddToCart}
