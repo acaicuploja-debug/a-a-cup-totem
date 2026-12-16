@@ -307,7 +307,7 @@ export default function AdminOrdersManager({ settings, primaryColor }) {
 
   <div><strong>Cliente:</strong> ${order.customer_name || 'N/A'}</div>
   <div>${order.customer_phone || ''}</div>
-  <div>Total de pedidos: ${customerOrders}</div>
+  <div>${order.customer_phone ? 'Total de pedidos: ' + customerOrders : ''}</div>
 
   <div class="center bold" style="margin: 10px 0;">${order.consumption_type === 'local' ? 'COMER NO LOCAL' : 'EMBALAR P/ VIAGEM'}</div>
 

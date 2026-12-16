@@ -156,7 +156,7 @@ ${loyaltyText ? `<div class="center bold" style="margin: 10px 0;">${loyaltyText}
 
     Cliente: ${orderData.customer_name || 'N/A'}
     ${orderData.customer_phone || ''}
-    Total de pedidos: ${customerOrders}
+    ${orderData.customer_phone ? 'Total de pedidos: ' + customerOrders : ''}
 
     ${orderData.consumption_type === 'local' ? 'COMER NO LOCAL' : 'EMBALAR P/ VIAGEM'}
 
