@@ -90,7 +90,8 @@ export default function PixQRCode({
   onConfirmPayment,
   onChangePaymentMethod,
   onExpired,
-  primaryColor
+  primaryColor,
+  autoConfirm = false
 }) {
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
   const [expired, setExpired] = useState(false);
@@ -263,15 +264,17 @@ export default function PixQRCode({
       </Button>
       
       <div className="flex flex-col gap-3 w-full max-w-xs">
-        <Button
-          onClick={onConfirmPayment}
-          className="h-14 text-lg font-semibold rounded-xl"
-          style={{ backgroundColor: '#22C55E' }}
-        >
-          <CheckCircle className="w-5 h-5 mr-2" />
-          Já Paguei
-        </Button>
-        
+        {!autoConfirm && (
+          <Button
+            onClick={onConfirmPayment}
+            className="h-14 text-lg font-semibold rounded-xl"
+            style={{ backgroundColor: '#22C55E' }}
+          >
+            <CheckCircle className="w-5 h-5 mr-2" />
+            Já Paguei
+          </Button>
+        )}
+
         <Button
           variant="outline"
           onClick={onChangePaymentMethod}

@@ -279,6 +279,7 @@ export default function TotemPix({
             onChangePaymentMethod={onChangePaymentMethod}
             onExpired={handleExpired}
             primaryColor={primaryColor}
+            autoConfirm={!!settings?.mercadopago_enabled}
           />
         )}
       </main>
