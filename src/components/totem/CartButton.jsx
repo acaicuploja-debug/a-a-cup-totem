@@ -5,34 +5,39 @@ import { useCart } from './CartContext';
 
 export default function CartButton({ onClick, primaryColor }) {
   const { itemCount, total } = useCart();
-  
+  const accent = primaryColor || '#6B21A8';
+
   if (itemCount === 0) return null;
-  
+
   return (
     <AnimatePresence>
       <motion.button
         onClick={onClick}
-        className="fixed bottom-6 left-4 right-4 z-50 flex items-center justify-center gap-3 px-6 py-5 rounded-full text-white shadow-2xl"
-        style={{ backgroundColor: primaryColor || '#6B21A8' }}
+        className="fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-2xl px-4 py-3.5 text-white shadow-lg"
+        style={{ backgroundColor: accent }}
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 100, opacity: 0 }}
-        whileTap={{ scale: 0.95 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 28 }}
+        whileTap={{ scale: 0.98 }}
       >
         <div className="relative flex-shrink-0">
-          <ShoppingCart className="w-6 h-6" />
-          <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-white text-xs font-bold flex items-center justify-center"
-            style={{ color: primaryColor || '#6B21A8' }}
+          <ShoppingCart className="h-6 w-6" strokeWidth={2} />
+          <motion.span
+            key={itemCount}
+            initial={{ scale: 0.6 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+            className="absolute -top-2 -right-2 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-white px-1 text-[11px] font-bold ring-1 ring-black/5"
+            style={{ color: accent }}
           >
             {itemCount}
-          </span>
+          </motion.span>
         </div>
-        
-        <span className="font-semibold text-lg">
-          Ver Carrinho
-        </span>
-        
-        <span className="font-bold text-xl ml-auto">
+
+        <span className="text-base font-semibold">Ver carrinho</span>
+
+        <span className="ml-auto whitespace-nowrap text-lg font-bold">
           R$ {total.toFixed(2)}
         </span>
       </motion.button>
