@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Check, Plus, Minus } from 'lucide-react';
+import { Check, Plus, Minus, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function ComplementSelector({ 
@@ -16,6 +16,16 @@ export default function ComplementSelector({
     : selectedItems.length;
   const canSelectMore = !group.max || selectedCount < group.max;
   const meetsMinimum = !group.min || selectedCount >= group.min;
+  const isRequired = !!group.required;
+  const minRequired = group.min || 0;
+  const remaining = Math.max(0, minRequired - selectedCount);
+  const ruleText = group.min && group.max
+    ? (group.min === group.max ? `Escolha exatamente ${group.min}` : `Escolha de ${group.min} a ${group.max}`)
+    : group.min
+      ? `Escolha no mínimo ${group.min}`
+      : group.max
+        ? `Escolha até ${group.max}`
+        : null;
   const prevCountRef = useRef(selectedCount);
   
   useEffect(() => {
@@ -29,24 +39,55 @@ export default function ComplementSelector({
   
   return (
     <div className="mb-6">
-      <div className="flex items-center justify-between mb-3">
-        <div>
-          <h4 className="font-bold text-gray-900 text-lg">{group.name}</h4>
-          <p className="text-sm text-gray-500">
-            {group.required ? 'Obrigatório' : 'Opcional'}
-            {group.min && group.max && ` • Escolha de ${group.min} a ${group.max}`}
-            {group.min && !group.max && ` • Mínimo ${group.min}`}
-            {!group.min && group.max && ` • Máximo ${group.max}`}
-          </p>
+      <div className="flex items-start justify-between gap-3 mb-2">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h4 className="font-bold text-gray-900 text-lg">{group.name}</h4>
+            <span
+              className={`px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide ${
+                isRequired ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-500'
+              }`}
+            >
+              {isRequired ? 'Obrigatório' : 'Opcional'}
+            </span>
+          </div>
+          {ruleText && (
+            <p className={`text-base font-semibold mt-1 ${isRequired && !meetsMinimum ? 'text-amber-700' : 'text-gray-700'}`}>
+              {ruleText}
+            </p>
+          )}
         </div>
-        <span 
-          className={`px-3 py-1 rounded-full text-sm font-medium ${
-            meetsMinimum ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
+        <span
+          className={`shrink-0 px-3 py-1 rounded-full text-sm font-bold ${
+            isRequired
+              ? (meetsMinimum ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-800')
+              : 'bg-gray-100 text-gray-600'
           }`}
         >
-          {selectedCount}/{group.max || '∞'}
+          {selectedCount} {selectedCount === 1 ? 'selecionado' : 'selecionados'}
         </span>
       </div>
+
+      {isRequired && (
+        <div
+          className={`mb-3 flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold ${
+            meetsMinimum ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-800'
+          }`}
+        >
+          {meetsMinimum ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 shrink-0" />
+          )}
+          <span>
+            {meetsMinimum
+              ? (group.max && selectedCount >= group.max
+                  ? 'Máximo atingido — pronto para continuar'
+                  : 'Mínimo atingido — pronto para continuar')
+              : `Faltam ${remaining} ${remaining === 1 ? 'opção' : 'opções'} para continuar`}
+          </span>
+        </div>
+      )}
       
       <div className="space-y-2">
         {group.items?.map((item, idx) => {

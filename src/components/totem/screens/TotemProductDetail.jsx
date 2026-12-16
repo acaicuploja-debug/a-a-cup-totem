@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Minus, Plus, ShoppingCart } from 'lucide-react';
+import { Minus, Plus, ShoppingCart, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import TotemHeader from '../TotemHeader';
 import ProductBadge from '../ProductBadge';
@@ -81,6 +81,21 @@ export default function TotemProductDetail({
     });
   }, [product?.complements, selectedComplements]);
 
+  const pendingRequiredGroups = useMemo(() => {
+    if (!product?.complements) return [];
+    return product.complements
+      .map((group, index) => {
+        if (!group.required || !group.min) return null;
+        const selected = selectedComplements[index] || [];
+        const count = group.allow_multiply
+          ? selected.reduce((s, i) => s + (i.qty || 1), 0)
+          : selected.length;
+        if (count >= group.min) return null;
+        return { name: group.name, remaining: group.min - count };
+      })
+      .filter(Boolean);
+  }, [product?.complements, selectedComplements]);
+
   // Auto-scroll to first required complement group on product open
   useEffect(() => {
     if (!product?.complements) return;
@@ -138,7 +153,7 @@ export default function TotemProductDetail({
         primaryColor={primaryColor}
       />
       
-      <div className="flex-1 overflow-auto pb-32">
+      <div className="flex-1 overflow-auto pb-56">
         <div className="relative aspect-[4/3] bg-gray-200">
           {product.image_url ? (
             <img 
@@ -248,6 +263,17 @@ export default function TotemProductDetail({
             </div>
           </div>
           
+          {!canAddToCart && pendingRequiredGroups.length > 0 && (
+            <div className="mb-3 flex items-start gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800">
+              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+              <p className="text-sm font-semibold leading-snug">
+                {pendingRequiredGroups.length === 1
+                  ? `Falta selecionar ${pendingRequiredGroups[0].remaining} ${pendingRequiredGroups[0].remaining === 1 ? 'opção' : 'opções'} em "${pendingRequiredGroups[0].name}".`
+                  : `Complete os grupos obrigatórios: ${pendingRequiredGroups.map(g => `${g.name} (faltam ${g.remaining})`).join(' · ')}.`}
+              </p>
+            </div>
+          )}
+
           <Button
             onClick={handleAddToCart}
             disabled={!canAddToCart}
