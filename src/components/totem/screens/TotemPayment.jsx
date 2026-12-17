@@ -122,8 +122,8 @@ export default function TotemPayment({
     setPaymentMethod(method);
 
     try {
-      // Se for cartão ou dinheiro - criar pedido direto (pagamento manual)
-      if (method === 'cartao' || method === 'dinheiro') {
+      // Se for cartão, dinheiro ou PIX sem Mercado Pago - criar pedido direto (pagamento manual)
+      if (method === 'cartao' || method === 'dinheiro' || (method === 'pix' && !settings?.mercadopago_enabled)) {
         toast.info('Criando pedido...');
         await createOrderMutation.mutateAsync(method);
         toast.success('Pedido criado!');
@@ -248,7 +248,9 @@ export default function TotemPayment({
               <div className="space-y-3 md:space-y-4">
                 {sortedMethods.map((method) => {
                   const Icon = paymentIcons[method];
-                  const label = paymentLabels[method];
+                  const label = method === 'pix' && !settings?.mercadopago_enabled
+                    ? { ...paymentLabels.pix, description: 'Pague no caixa' }
+                    : paymentLabels[method];
                   const isPix = method === 'pix';
                   const adjustment = settings?.payment_adjustments?.[method] || 0;
                   const adjustedTotal = calculateAdjustedTotal(method);
@@ -332,11 +334,6 @@ export default function TotemPayment({
             )}
           </div>
 
-          {!settings?.pix_key && sortedMethods.includes('pix') && (
-            <p className="text-center text-gray-500 text-sm mt-4">
-              Chave PIX não configurada
-            </p>
-          )}
         </div>
       </main>
     </div>

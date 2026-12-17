@@ -152,7 +152,7 @@ function TotemContent() {
   const handleConsumptionComplete = () => setScreen(SCREENS.PAYMENT);
   
   const handlePaymentSelect = (method, subType) => {
-    if (method === 'pix') {
+    if (method === 'pix' && settings?.mercadopago_enabled) {
       setShowInactivityWarning(false);
       setLastActivity(Date.now());
       setScreen(SCREENS.PIX);

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation } from '@tanstack/react-query';
 import TotemHeader from '../TotemHeader';
-import PixQRCode from '../PixQRCode';
 import { useCart } from '../CartContext';
 import { toast } from 'sonner';
 import { Loader2, CheckCircle } from 'lucide-react';
@@ -114,7 +113,13 @@ export default function TotemPix({
         }
         setIsLoadingMercadoPago(false);
       } else {
-        console.log('⚠️ Mercado Pago NÃO está ativado - Usando PIX manual');
+        // Sem Mercado Pago: finaliza o pedido direto (cobrança PIX feita no caixa)
+        try {
+          await createOrderMutation.mutateAsync('em_preparo');
+          onConfirmPayment();
+        } catch (error) {
+          toast.error('Erro ao criar pedido');
+        }
       }
     };
     
@@ -152,18 +157,6 @@ export default function TotemPix({
     }, 600000);
   };
   
-  const handleConfirmPayment = async () => {
-    try {
-      await createOrderMutation.mutateAsync('em_preparo');
-      toast.success('Pedido confirmado!');
-      onConfirmPayment();
-    } catch (error) {
-      toast.error('Erro ao criar pedido');
-    }
-  };
-  
-  const handleExpired = () => {};
-
   // Show loading while creating Mercado Pago payment
   if (settings?.mercadopago_enabled && isLoadingMercadoPago) {
     return (
@@ -272,15 +265,10 @@ export default function TotemPix({
             </button>
           </div>
         ) : (
-          <PixQRCode
-            settings={settings}
-            total={adjustedTotal}
-            onConfirmPayment={handleConfirmPayment}
-            onChangePaymentMethod={onChangePaymentMethod}
-            onExpired={handleExpired}
-            primaryColor={primaryColor}
-            autoConfirm={!!settings?.mercadopago_enabled}
-          />
+          <div className="py-24 flex flex-col items-center justify-center">
+            <Loader2 className="w-16 h-16 animate-spin mb-4" style={{ color: primaryColor }} />
+            <p className="text-xl font-bold text-gray-900">Finalizando pedido...</p>
+          </div>
         )}
       </main>
     </div>
