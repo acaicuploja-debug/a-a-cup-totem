@@ -144,7 +144,7 @@ export default function TotemSmartTefCard({
       order_number: nextNumber,
       customer_id: currentCustomer?.id || null,
       customer_name: currentCustomer?.name || null,
-      customer_phone: currentCustomer?.phone || null,
+      customer_phone: currentCustomer?.phone || '',
       items: currentItems.map(item => ({
         product_id: item.product_id,
         product_name: item.product_name,

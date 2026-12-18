@@ -35,7 +35,7 @@ export default function TotemPix({
         order_number: nextNumber,
         customer_id: customer?.id || null,
         customer_name: customer?.name || null,
-        customer_phone: customer?.phone || null,
+        customer_phone: customer?.phone || '',
         items: items.map(item => ({
           product_id: item.product_id,
           product_name: item.product_name,

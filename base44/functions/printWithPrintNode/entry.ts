@@ -34,13 +34,17 @@ Deno.serve(async (req) => {
 
     // Buscar clientes para fidelidade
     const customers = await base44.asServiceRole.entities.Customer.list();
-    const customerInfo = customers.find(c => c.phone === orderData.customer_phone);
+    const customerInfo = orderData.customer_phone
+      ? customers.find(c => c.phone === orderData.customer_phone)
+      : null;
     
     const allOrders = await base44.asServiceRole.entities.Order.list();
-    const customerOrders = allOrders.filter(o => 
-      o.customer_phone === orderData.customer_phone && 
-      o.status !== 'cancelado'
-    ).length || 0;
+    const customerOrders = orderData.customer_phone
+      ? (allOrders.filter(o => 
+          o.customer_phone === orderData.customer_phone && 
+          o.status !== 'cancelado'
+        ).length || 0)
+      : 0;
 
     const loyaltyTarget = settings?.loyalty_target || 10;
     let loyaltyText = '';
@@ -74,7 +78,7 @@ body { font-family: Arial, sans-serif; font-size: 14px; max-width: 300px; margin
 
 <div><strong>Cliente:</strong> ${orderData.customer_name || 'N/A'}</div>
 <div>${orderData.customer_phone || ''}</div>
-<div>Total de pedidos: ${customerOrders}</div>
+${orderData.customer_phone ? `<div>Total de pedidos: ${customerOrders}</div>` : ''}
 
 <div class="center bold" style="margin: 10px 0;">${orderData.consumption_type === 'local' ? 'COMER NO LOCAL' : 'EMBALAR P/ VIAGEM'}</div>
 
